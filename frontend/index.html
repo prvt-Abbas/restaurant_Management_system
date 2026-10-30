@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RestaurantOS — Restaurant Management System</title>
+<link rel="stylesheet" href="styles.css" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="app">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="logo">🍽️ <span>Restaurant<span class="accent">OS</span></span></div>
+    <p class="sidebar-sub">Manage menu, orders & tables</p>
+    <nav>
+      <button class="nav-btn active" data-tab="dashboard">📊 Dashboard</button>
+      <button class="nav-btn" data-tab="menu">📋 Menu</button>
+      <button class="nav-btn" data-tab="neworder">🛒 New Order</button>
+      <button class="nav-btn" data-tab="orders">🧾 Orders</button>
+      <button class="nav-btn" data-tab="tables">🪑 Tables</button>
+    </nav>
+    <div class="login-card">
+      <strong>Demo login</strong>
+      <p>admin@restaurant.com<br>Password: <b>admin123</b></p>
+      <input id="loginEmail" placeholder="Email" value="admin@restaurant.com" />
+      <input id="loginPass" type="password" placeholder="Password" value="admin123" />
+      <button id="loginBtn" class="btn-primary">Login</button>
+      <p id="loginMsg" class="muted small"></p>
+    </div>
+    <p class="muted small" id="apiStatus">Checking API…</p>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h1 id="pageTitle">Dashboard</h1>
+        <p class="muted">Live overview of your restaurant today</p>
+      </div>
+      <div class="top-actions">
+        <input id="searchInput" placeholder="🔍 Search menu…" />
+        <button class="btn-primary" onclick="showTab('neworder')">+ New Order</button>
+      </div>
+    </header>
+
+    <!-- DASHBOARD -->
+    <section id="tab-dashboard" class="tab active">
+      <div class="stats">
+        <div class="stat"><span>💰 Today's Sales</span><h2 id="statSales">Rs 0</h2></div>
+        <div class="stat"><span>🧾 Today's Orders</span><h2 id="statOrders">0</h2></div>
+        <div class="stat"><span>🔥 Active Orders</span><h2 id="statActive">0</h2></div>
+        <div class="stat"><span>📋 Menu Items</span><h2 id="statMenu">0</h2></div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>🏆 Top Selling Items</h3>
+          <ul id="topItems" class="list"></ul>
+        </div>
+        <div class="card warning">
+          <h3>⚠️ Low Stock Alerts</h3>
+          <ul id="lowStock" class="list"></ul>
+        </div>
+      </div>
+      <div class="card">
+        <h3>How it works</h3>
+        <p class="muted">1. Add items in Menu &nbsp;→&nbsp; 2. Create an order in New Order &nbsp;→&nbsp; 3. Track it in Orders &nbsp;→&nbsp; 4. Complete payment to close it. Tables turn green when free and orange when occupied.</p>
+      </div>
+    </section>
+
+    <!-- MENU -->
+    <section id="tab-menu" class="tab">
+      <div class="filters" id="categoryFilters"></div>
+      <div id="menuGrid" class="menu-grid"></div>
+      <div class="card">
+        <h3>Add New Menu Item</h3>
+        <form id="addItemForm" class="form-row">
+          <input name="name" placeholder="Item name *" required />
+          <select name="category_id" id="categorySelect" required></select>
+          <input name="price" type="number" step="0.01" placeholder="Price (Rs) *" required />
+          <input name="description" placeholder="Description" />
+          <button class="btn-primary" type="submit">Add Item</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- NEW ORDER -->
+    <section id="tab-neworder" class="tab">
+      <div class="grid-2">
+        <div class="card">
+          <h3>Select Items</h3>
+          <div id="orderMenu" class="menu-grid small"></div>
+        </div>
+        <div class="card cart">
+          <h3>🛒 Current Order</h3>
+          <label>Table <select id="orderTable"></select></label>
+          <label>Type
+            <select id="orderType">
+              <option value="dine-in">Dine-in</option>
+              <option value="takeaway">Takeaway</option>
+              <option value="delivery">Delivery</option>
+            </select>
+          </label>
+          <label>Customer <input id="customerName" placeholder="Walk-in" /></label>
+          <ul id="cartList" class="list"></ul>
+          <h2>Total: <span id="cartTotal">Rs 0</span></h2>
+          <button class="btn-primary big" id="placeOrderBtn">Place Order</button>
+          <p id="orderMsg" class="muted small"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ORDERS -->
+    <section id="tab-orders" class="tab">
+      <button class="btn-secondary" onclick="loadOrders()">↻ Refresh Orders</button>
+      <div id="ordersList" class="orders"></div>
+    </section>
+
+    <!-- TABLES -->
+    <section id="tab-tables" class="tab">
+      <div id="tablesGrid" class="tables-grid"></div>
+      <p class="muted">Click a table to cycle: Available → Occupied → Reserved → Available</p>
+    </section>
+  </main>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
