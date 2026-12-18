@@ -1,6 +1,6 @@
 // FIX: when served by the backend on :5000 use relative /api (no CORS/port issue).
 // When served on another port (e.g. Live Server :3000) use localhost:5000.
-const API = (window.location.port === '5000' ? '' : 'http://localhost:5000') + '/api';
+const API = '/api';
 const fmt = n => 'Rs ' + Number(n || 0).toLocaleString('en-PK');
 
 let menu = [], categories = [], tables = [], orders = [], cart = {}, activeCategory = 'All';
