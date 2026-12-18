@@ -1,0 +1,109 @@
+---
+# Run ON the Amazon Linux 2023 EC2 instance itself:
+#   ansible-playbook -i localhost, -c local ansible/install-devops.yml
+- name: Configure DevOps EC2 (Amazon Linux 2023)
+  hosts: localhost
+  connection: local
+  become: true
+  tasks:
+    - name: Install base packages
+      ansible.builtin.dnf:
+        name:
+          - git
+          - docker
+          - java-21-amazon-corretto
+          - unzip
+        state: present
+
+    - name: Enable and start Docker
+      ansible.builtin.systemd:
+        name: docker
+        enabled: true
+        state: started
+
+    - name: Add Jenkins repository
+      ansible.builtin.get_url:
+        url: https://pkg.jenkins.io/redhat-stable/jenkins.repo
+        dest: /etc/yum.repos.d/jenkins.repo
+        mode: "0644"
+
+    - name: Import Jenkins signing key
+      ansible.builtin.rpm_key:
+        key: https://pkg.jenkins.io/redhat-stable/jenkins.io-2023.key
+        state: present
+
+    - name: Install Jenkins
+      ansible.builtin.dnf:
+        name: jenkins
+        state: present
+
+    - name: Allow ec2-user and jenkins to use Docker
+      ansible.builtin.user:
+        name: "{{ item }}"
+        groups: docker
+        append: true
+      loop:
+        - ec2-user
+        - jenkins
+
+    - name: Enable and start Jenkins
+      ansible.builtin.systemd:
+        name: jenkins
+        enabled: true
+        state: started
+
+    - name: SonarQube kernel settings (embedded Elasticsearch)
+      ansible.builtin.copy:
+        dest: /etc/sysctl.d/99-sonarqube.conf
+        mode: "0644"
+        content: |
+          vm.max_map_count=524288
+          fs.file-max=131072
+      notify: Reload sysctl
+
+    - name: Add Trivy repository
+      ansible.builtin.copy:
+        dest: /etc/yum.repos.d/trivy.repo
+        mode: "0644"
+        content: |
+          [trivy]
+          name=Trivy repository
+          baseurl=https://aquasecurity.github.io/trivy-repo/rpm/releases/$basearch/
+          gpgcheck=1
+          enabled=1
+          gpgkey=https://aquasecurity.github.io/trivy-repo/rpm/public.key
+
+    - name: Install Trivy
+      ansible.builtin.dnf:
+        name: trivy
+        state: present
+
+    - name: Install kubectl
+      ansible.builtin.shell: |
+        set -e
+        VERSION="$(curl -L -s https://dl.k8s.io/release/stable.txt)"
+        curl -LO "https://dl.k8s.io/release/${VERSION}/bin/linux/amd64/kubectl"
+        install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl
+        rm -f kubectl
+      args:
+        creates: /usr/local/bin/kubectl
+
+    - name: Install Minikube
+      ansible.builtin.shell: |
+        set -e
+        curl -LO https://storage.googleapis.com/minikube/releases/latest/minikube-linux-amd64
+        install minikube-linux-amd64 /usr/local/bin/minikube
+        rm -f minikube-linux-amd64
+      args:
+        creates: /usr/local/bin/minikube
+
+    - name: Install Helm
+      ansible.builtin.shell: |
+        set -e
+        curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+      args:
+        creates: /usr/local/bin/helm
+
+  handlers:
+    - name: Reload sysctl
+      ansible.builtin.command: sysctl --system

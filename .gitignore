@@ -4,3 +4,5 @@ node_modules/
 *.log
 "@ | Out-File -Encoding utf8 .gitignore
 trivy-report.txt
+terraform/.terraform/
+*.tfstate*
